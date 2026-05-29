@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VALLEY — Vehicle Hospitality</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#030303;min-height:100vh;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+#mount{padding:0;display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+:root{
+  --blk:#060606;--blk-s:#0f0f0f;--blk-c:#141414;--blk-e:#1c1c1c;--blk-ee:#222;
+  --or:#FF6B2B;--or-s:rgba(255,107,43,0.12);--or-b:rgba(255,107,43,0.6);--or-g:rgba(255,107,43,0.28);
+  --w:#fff;--wm:rgba(255,255,255,0.48);--wd:rgba(255,255,255,0.18);--wdd:rgba(255,255,255,0.07);
+  --green:#2ECC71;--green-s:rgba(46,204,113,0.1);
+  --amber:#F0A500;--amber-s:rgba(240,165,0,0.1);
+  --blue:#4A9EFF;--blue-s:rgba(74,158,255,0.1);
+  --font:'Inter',system-ui,sans-serif;
+}
+.shell{width:100%;max-width:480px;height:100vh;background:var(--blk);overflow:hidden;position:relative;font-family:var(--font);margin:0 auto;}
+.layer{position:absolute;inset:0;display:none;flex-direction:column;background:var(--blk);}
+.layer.act{display:flex;}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--blk);}
+.screen.act{display:flex;}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:16px 26px 0;flex-shrink:0;}
+.sb-t{color:var(--w);font-size:15px;font-weight:600;}
+.sb-r{display:flex;gap:5px;align-items:center;}
+.sb-r svg{width:15px;height:15px;fill:none;stroke:var(--w);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:0 18px;}
+.body::-webkit-scrollbar{display:none;}
+.body-pad{padding:0 20px;}
+.nav-wrap{padding:8px 14px 24px;flex-shrink:0;background:var(--blk);}
+.nav-pill{background:#0e0e0e;border-radius:50px;display:flex;align-items:center;justify-content:space-around;padding:11px 14px;border:0.5px solid rgba(255,255,255,0.07);}
+.ni{width:46px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;border:none;}
+.ni svg{width:22px;height:22px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke:rgba(255,255,255,0.26);transition:stroke 0.2s;}
+.ni.on svg{stroke:var(--w);}
+.slbl{font-size:9px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--wm);margin:20px 0 10px;}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:100px;padding:2px 7px;font-size:8px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;line-height:1.6;}
+.chip-green{background:var(--green-s);color:var(--green);}
+.chip-amber{background:var(--amber-s);color:var(--amber);}
+.chip-or{background:var(--or-s);color:var(--or);}
+.chip-blue{background:var(--blue-s);color:var(--blue);}
+.chip-dim{background:rgba(255,255,255,0.05);color:var(--wm);}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+.dot-green{background:var(--green);}.dot-amber{background:var(--amber);}.dot-or{background:var(--or);animation:blink 2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.splash{position:absolute;inset:0;background:var(--blk);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:300;transition:opacity 0.8s ease;}
+.splash-logo{font-size:26px;font-weight:700;letter-spacing:0.4em;color:var(--w);text-transform:uppercase;animation:logoIn 0.9s ease both;}
+@keyframes logoIn{from{opacity:0;letter-spacing:0.6em}to{opacity:1;letter-spacing:0.4em}}
+.splash-tag{font-size:9px;letter-spacing:0.2em;color:var(--wm);text-transform:uppercase;margin-top:12px;opacity:0;animation:fi 0.6s ease 0.8s both;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.entry{padding:0 26px;flex:1;display:flex;flex-direction:column;justify-content:center;}
+.entry-logo{font-size:22px;font-weight:700;letter-spacing:0.36em;color:var(--w);text-transform:uppercase;text-align:center;margin-bottom:8px;}
+.entry-tag{font-size:10px;letter-spacing:0.18em;color:var(--wm);text-transform:uppercase;text-align:center;margin-bottom:48px;}
+.entry-q{font-size:13px;color:var(--wm);text-align:center;margin-bottom:20px;}
+.path-card{background:var(--blk-c);border:1px solid var(--wdd);border-radius:20px;padding:22px;margin-bottom:12px;cursor:pointer;transition:all 0.25s ease;position:relative;overflow:hidden;}
+.path-card:active{transform:scale(0.98);}
+.path-card:hover{border-color:var(--or-b);}
+.path-icon{width:44px;height:44px;border-radius:13px;background:var(--blk-e);display:flex;align-items:center;justify-content:center;margin-bottom:14px;}
+.path-icon svg{width:22px;height:22px;fill:none;stroke:var(--or);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.path-title{font-size:16px;font-weight:500;color:var(--w);}
+.path-sub{font-size:11px;color:var(--wm);margin-top:5px;line-height:1.5;}
+.path-arr{position:absolute;top:22px;right:22px;color:var(--wd);font-size:18px;}
+.reg{flex:1;display:flex;flex-direction:column;padding:0 24px;}
+.reg-top{display:flex;align-items:center;gap:14px;padding:8px 0 24px;}
+.reg-back{background:none;border:none;cursor:pointer;color:var(--wm);font-size:22px;line-height:1;padding:0;font-family:var(--font);}
+.reg-progress{flex:1;display:flex;gap:6px;}
+.reg-dot{flex:1;height:3px;border-radius:2px;background:var(--blk-e);transition:background 0.3s;}
+.reg-dot.on{background:var(--or);}
+.reg-title{font-size:22px;font-weight:300;color:var(--w);margin-bottom:6px;}
+.reg-sub{font-size:12px;color:var(--wm);margin-bottom:28px;line-height:1.5;}
+.reg-field{margin-bottom:16px;}
+.reg-label{font-size:9px;letter-spacing:0.16em;color:var(--wm);text-transform:uppercase;margin-bottom:8px;display:block;}
+.reg-input{width:100%;height:52px;background:var(--blk-c);border:1px solid var(--wdd);border-radius:14px;color:var(--w);font-family:var(--font);font-size:15px;padding:0 16px;outline:none;transition:border-color 0.2s;}
+.reg-input::placeholder{color:var(--wm);}
+.reg-input:focus{border-color:var(--or-b);}
+.reg-toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+.reg-toggle-lhs{display:flex;align-items:center;gap:12px;}
+.reg-toggle-ic{width:34px;height:34px;background:var(--blk-e);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.reg-toggle-ic svg{width:16px;height:16px;fill:none;stroke:var(--or);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.reg-toggle-label{font-size:13px;font-weight:500;color:var(--w);}
+.reg-toggle-sub{font-size:10px;color:var(--wm);margin-top:1px;}
+.tg{width:42px;height:24px;border-radius:12px;background:var(--or);position:relative;cursor:pointer;flex-shrink:0;border:none;transition:background 0.2s;}
+.tg::after{content:'';position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--w);transition:all 0.2s;}
+.tg.off{background:var(--blk-ee);}
+.tg.off::after{right:auto;left:3px;}
+.reg-spacer{flex:1;}
+.reg-btn{width:100%;height:56px;border-radius:16px;background:linear-gradient(135deg,#FF5500,#FF8840);border:none;font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--w);cursor:pointer;margin-bottom:24px;transition:transform 0.15s;box-shadow:0 4px 24px rgba(255,107,43,0.3);}
+.reg-btn:active{transform:scale(0.98);}
+.reg-skip{text-align:center;font-size:11px;color:var(--wm);cursor:pointer;background:none;border:none;font-family:var(--font);margin-bottom:24px;}
+.welcome-block{padding:28px 0 0;}
+.welcome-line{font-size:11px;color:var(--wm);}
+.welcome-name{font-size:28px;font-weight:300;color:var(--w);letter-spacing:0.04em;margin-top:6px;}
+.venue-recognition{font-size:11px;color:var(--wm);margin-top:8px;display:flex;align-items:center;gap:6px;}
+.venue-recognition .vdot{width:5px;height:5px;border-radius:50%;background:var(--or);}
+.care-card{background:var(--blk-c);border:1px solid var(--or-b);border-radius:24px;padding:22px;margin-top:22px;position:relative;overflow:hidden;}
+.care-card::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,107,43,0.7),transparent);}
+.care-state{display:inline-flex;align-items:center;gap:7px;background:rgba(255,107,43,0.1);border:0.5px solid rgba(255,107,43,0.3);border-radius:100px;padding:5px 12px;margin-bottom:14px;}
+.care-dot{width:6px;height:6px;border-radius:50%;background:var(--or);animation:breathe 2.5s infinite;}
+@keyframes breathe{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.85)}}
+.care-state-txt{font-size:9px;letter-spacing:0.16em;color:var(--or);font-weight:700;text-transform:uppercase;}
+.care-venue{font-size:19px;font-weight:400;color:var(--w);}
+.care-loc{font-size:11px;color:var(--wm);margin-top:4px;}
+.care-vehicle-line{font-size:13px;color:var(--w);margin-top:16px;padding-top:16px;border-top:0.5px solid var(--wdd);font-weight:500;}
+.care-vehicle-sub{font-size:11px;color:var(--wm);margin-top:3px;}
+.host-strip{display:flex;align-items:center;gap:11px;margin-top:16px;padding-top:16px;border-top:0.5px solid var(--wdd);}
+.host-av{width:38px;height:38px;border-radius:50%;background:var(--blk-e);border:1px solid var(--or-b);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:var(--wm);flex-shrink:0;}
+.host-label{font-size:9px;letter-spacing:0.14em;color:var(--wm);text-transform:uppercase;}
+.host-name{font-size:13px;font-weight:500;color:var(--w);margin-top:2px;}
+.host-cred{font-size:10px;color:var(--wm);margin-top:2px;}
+.depart-btn{width:100%;height:74px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;border:none;font-family:var(--font);background:linear-gradient(135deg,#FF5500,#FF8840);position:relative;overflow:hidden;transition:transform 0.15s;margin-top:22px;box-shadow:0 6px 32px rgba(255,107,43,0.35);}
+.depart-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1) 0%,transparent 55%);}
+.depart-btn:active{transform:scale(0.98);}
+.depart-main{font-size:14px;font-weight:600;letter-spacing:0.08em;color:var(--w);text-transform:uppercase;z-index:1;}
+.depart-sub{font-size:10px;color:rgba(255,255,255,0.7);z-index:1;}
+.secondary-actions{display:flex;gap:10px;margin-top:10px;}
+.sec-btn{flex:1;height:54px;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border:0.5px solid rgba(255,255,255,0.08);background:var(--blk-e);font-family:var(--font);transition:transform 0.15s;}
+.sec-btn:active{transform:scale(0.97);}
+.sec-main{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--w);}
+.sec-sub{font-size:9px;color:var(--wm);}
+.venues-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;}
+.venues-scroll::-webkit-scrollbar{display:none;}
+.venue-chip{flex-shrink:0;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:14px;padding:11px 14px;cursor:pointer;transition:border-color 0.2s;min-width:140px;}
+.venue-chip:active{border-color:var(--or-b);}
+.venue-chip-name{font-size:11px;font-weight:500;color:var(--w);white-space:nowrap;}
+.venue-chip-sub{font-size:9px;color:var(--wm);margin-top:3px;}
+.venue-chip-tag{font-size:8px;color:var(--or);margin-top:6px;letter-spacing:0.08em;text-transform:uppercase;font-weight:600;}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:14px 0 20px;}
+.vcard{aspect-ratio:1;background:var(--blk-c);border:1px solid var(--or-b);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:transform 0.2s;}
+.vcard:active{transform:scale(0.96);}
+.vcard::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,107,43,0.6),transparent);}
+.vcard-add{border:1px dashed rgba(255,107,43,0.25);background:transparent;}
+.vcard-add::before{display:none;}
+.vbrand{font-size:8px;font-weight:700;letter-spacing:0.22em;color:var(--wm);text-transform:uppercase;margin-bottom:5px;}
+.vname{font-size:12px;font-weight:500;color:var(--w);}
+.vplate{font-size:9px;color:var(--wm);letter-spacing:0.1em;margin-top:3px;}
+.vstatus{font-size:8px;color:var(--or);letter-spacing:0.08em;text-transform:uppercase;margin-top:5px;font-weight:600;}
+.vlogo-ring{width:46px;height:46px;border-radius:50%;background:var(--blk-e);border:0.5px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+.gar-hdr{display:flex;justify-content:space-between;align-items:center;padding-top:22px;}
+.gar-title{font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--w);}
+.gar-add{background:none;border:none;cursor:pointer;color:var(--or);font-size:26px;font-weight:300;line-height:1;padding:0 4px;}
+.bal-card{background:var(--blk-c);border:0.5px solid rgba(255,107,43,0.25);border-radius:22px;padding:26px 22px;margin-top:18px;position:relative;overflow:hidden;}
+.bal-card::after{content:'';position:absolute;bottom:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,107,43,0.05);pointer-events:none;}
+.bal-lbl{font-size:8px;letter-spacing:0.2em;color:var(--wm);text-transform:uppercase;margin-bottom:8px;}
+.bal-amt{font-size:36px;font-weight:300;color:var(--w);}
+.bal-pts{font-size:10px;color:var(--or);margin-top:7px;}
+.dr-checklist{background:rgba(46,204,113,0.05);border:0.5px solid rgba(46,204,113,0.25);border-radius:14px;padding:16px;margin-top:14px;}
+.dr-title{font-size:9px;letter-spacing:0.18em;color:var(--green);text-transform:uppercase;font-weight:700;margin-bottom:12px;}
+.dr-item{display:flex;align-items:center;gap:10px;padding:6px 0;}
+.dr-check{width:18px;height:18px;border-radius:50%;background:var(--green-s);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.dr-check svg{width:11px;height:11px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.dr-label{font-size:12px;color:var(--w);font-weight:500;}
+.pm{display:flex;align-items:center;gap:13px;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:13px;padding:13px 15px;margin-bottom:7px;cursor:pointer;}
+.pm-ic{width:38px;height:26px;background:var(--blk-e);border-radius:5px;display:flex;align-items:center;justify-content:center;border:0.5px solid rgba(255,255,255,0.07);flex-shrink:0;}
+.pm-n{font-size:12px;font-weight:500;color:var(--w);}
+.pm-d{font-size:10px;color:var(--wm);margin-top:2px;}
+.pm-sel{color:var(--or);font-size:16px;margin-left:auto;}
+.prof-hero{display:flex;flex-direction:column;align-items:center;padding:22px 0 24px;}
+.avatar{width:76px;height:76px;border-radius:50%;background:var(--blk-e);border:1.5px solid var(--or-b);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:400;color:var(--w);margin-bottom:13px;}
+.prof-name{font-size:19px;font-weight:300;color:var(--w);letter-spacing:0.05em;margin-bottom:7px;}
+.mbadge{display:inline-flex;align-items:center;background:rgba(255,107,43,0.1);border:0.5px solid rgba(255,107,43,0.3);border-radius:100px;padding:4px 13px;}
+.mbadge-t{font-size:8px;letter-spacing:0.16em;color:var(--or);font-weight:700;text-transform:uppercase;}
+.prow{display:flex;align-items:center;gap:13px;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:13px;padding:13px 15px;margin-bottom:6px;cursor:pointer;}
+.prow-ic{width:34px;height:34px;background:var(--blk-e);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.prow-ic svg{width:16px;height:16px;stroke:var(--wm);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.prow-lbl{flex:1;font-size:12px;font-weight:500;color:var(--w);}
+.prow-arr{color:var(--wd);font-size:15px;}
+.modal{position:absolute;inset:0;background:rgba(0,0,0,0.88);display:none;align-items:flex-end;z-index:100;}
+.modal.show{display:flex;}
+.sheet{width:100%;max-height:80%;background:var(--blk-s);border-radius:28px 28px 0 0;padding:24px 22px 40px;border-top:0.5px solid var(--or-b);animation:up 0.32s cubic-bezier(0.16,1,0.3,1);overflow-y:auto;scrollbar-width:none;}
+.sheet::-webkit-scrollbar{display:none;}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.handle{width:34px;height:4px;background:rgba(255,255,255,0.13);border-radius:2px;margin:0 auto 20px;}
+.m-lbl{font-size:9px;letter-spacing:0.2em;color:var(--wm);text-transform:uppercase;margin-bottom:6px;}
+.m-title{font-size:20px;font-weight:300;color:var(--w);margin-bottom:16px;}
+.m-btn{width:100%;height:54px;border-radius:15px;background:linear-gradient(135deg,#FF5500,#FF8840);border:none;font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--w);cursor:pointer;transition:transform 0.15s;}
+.m-btn:active{transform:scale(0.98);}
+.m-cancel{width:100%;text-align:center;font-size:11px;color:var(--wm);margin-top:12px;cursor:pointer;background:none;border:none;font-family:var(--font);padding:6px;}
+.qr-veh-pick{display:flex;gap:8px;margin-bottom:16px;}
+.qr-veh{flex:1;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:12px;padding:12px 8px;cursor:pointer;text-align:center;transition:border-color 0.2s;}
+.qr-veh.sel{border-color:var(--or-b);}
+.qr-veh-name{font-size:11px;font-weight:500;color:var(--w);}
+.qr-veh-plate{font-size:9px;color:var(--wm);margin-top:3px;}
+.depart-modal{position:absolute;inset:0;background:rgba(0,0,0,0.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:110;padding:32px;text-align:center;}
+.depart-modal.show{display:flex;}
+.dm-title{font-size:22px;font-weight:300;color:var(--w);margin-bottom:6px;}
+.dm-sub{font-size:12px;color:var(--wm);margin-bottom:36px;}
+.countdown-ring{position:relative;width:160px;height:160px;margin-bottom:36px;}
+.countdown-ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.cr-track{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:3;}
+.cr-progress{fill:none;stroke:var(--or);stroke-width:3;stroke-linecap:round;stroke-dasharray:471;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 6px rgba(255,107,43,0.5));}
+.cr-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.cr-count{font-size:48px;font-weight:200;color:var(--w);line-height:1;}
+.cr-label{font-size:9px;letter-spacing:0.18em;color:var(--wm);text-transform:uppercase;margin-top:6px;}
+.dm-actions{display:flex;gap:12px;width:100%;}
+.dm-btn{flex:1;height:54px;border-radius:15px;cursor:pointer;border:none;font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;transition:transform 0.15s;}
+.dm-btn:active{transform:scale(0.97);}
+.dm-cancel{background:var(--blk-e);color:var(--wm);border:0.5px solid var(--wdd);}
+.dm-confirm{background:linear-gradient(135deg,#FF5500,#FF8840);color:var(--w);}
+.signature{position:absolute;inset:0;background:var(--blk);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:120;padding:32px;text-align:center;}
+.signature.show{display:flex;}
+.sig-text{font-size:26px;font-weight:200;color:var(--w);letter-spacing:0.04em;}
+.sig-sub{font-size:12px;color:var(--wm);margin-top:14px;opacity:0;}
+.sig-sub.show{animation:sigfade 0.6s ease 0.5s both;}
+@keyframes sigfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.ready-overlay{position:absolute;inset:0;background:linear-gradient(180deg,#0a0a0a,#060606);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:115;padding:32px;text-align:center;}
+.ready-overlay.show{display:flex;}
+.ready-glow{width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(255,107,43,0.25),transparent 70%);display:flex;align-items:center;justify-content:center;margin-bottom:28px;animation:readypulse 2.5s infinite;}
+@keyframes readypulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:0.7}}
+.ready-glow svg{width:42px;height:42px;fill:none;stroke:var(--or);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.ready-text{font-size:24px;font-weight:200;color:var(--w);line-height:1.4;}
+.ready-vehicle{font-size:13px;color:var(--wm);margin-top:12px;}
+.ready-host{font-size:11px;color:var(--wm);margin-top:24px;}
+.ready-dismiss{margin-top:36px;height:50px;width:100%;border-radius:15px;background:var(--blk-e);border:0.5px solid var(--wdd);color:var(--w);font-family:var(--font);font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;cursor:pointer;}
+.toast{position:absolute;left:20px;right:20px;bottom:100px;background:var(--blk-ee);border:0.5px solid var(--or-b);border-radius:14px;padding:14px 18px;z-index:150;display:flex;align-items:center;gap:12px;opacity:0;transform:translateY(20px);transition:all 0.3s ease;pointer-events:none;box-shadow:0 8px 40px rgba(0,0,0,0.5);}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast-ic{width:28px;height:28px;border-radius:50%;background:var(--or-s);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.toast-ic svg{width:15px;height:15px;fill:none;stroke:var(--or);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.toast-txt{font-size:12px;color:var(--w);font-weight:500;}
+.toast-sub{font-size:10px;color:var(--wm);margin-top:1px;}
+.dash-header{padding:20px 0 4px;}
+.dash-venue{font-size:11px;font-weight:700;letter-spacing:0.18em;color:var(--w);text-transform:uppercase;}
+.dash-sub{font-size:11px;color:var(--wm);margin-top:3px;}
+.anticipate-line{font-size:12px;color:var(--w);margin-top:14px;font-weight:300;line-height:1.5;}
+.anticipate-line span{color:var(--or);}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0;}
+.stat{background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:16px;padding:16px 15px;position:relative;overflow:hidden;cursor:pointer;transition:border-color 0.2s,transform 0.15s;}
+.stat:active{transform:scale(0.97);border-color:rgba(255,107,43,0.4);}
+.stat-val{font-size:28px;font-weight:300;color:var(--w);line-height:1;}
+.stat-lbl{font-size:9px;letter-spacing:0.14em;color:var(--wm);text-transform:uppercase;margin-top:5px;}
+.stat-arr{position:absolute;bottom:12px;right:14px;font-size:14px;color:rgba(255,255,255,0.18);}
+.stat-or{border-color:var(--or-b);}
+.stat-or .stat-val{color:var(--or);}
+.stat-glow{position:absolute;bottom:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:var(--or-s);pointer-events:none;}
+.section-hdr{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;}
+.section-hdr .slbl{margin:0;}
+.see-all{font-size:10px;color:var(--or);cursor:pointer;background:none;border:none;font-family:var(--font);}
+.act-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:0.5px solid var(--wdd);}
+.act-row:last-child{border-bottom:none;}
+.act-ico{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.act-ico svg{width:14px;height:14px;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.act-name{font-size:12px;font-weight:500;color:var(--w);}
+.act-detail{font-size:10px;color:var(--wm);margin-top:1px;}
+.act-time{font-size:10px;color:var(--wm);margin-left:auto;flex-shrink:0;text-align:right;}
+.checkin-bar{display:flex;gap:8px;margin:12px 0;}
+.ci-btn{flex:1;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:none;font-family:var(--font);font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;transition:transform 0.15s;}
+.ci-btn:active{transform:scale(0.97);}
+.ci-plate{background:transparent;border:1px solid var(--or-b);color:var(--or);}
+.ci-qr{background:var(--or);color:var(--w);}
+.ci-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.vrow{display:flex;align-items:center;gap:12px;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:14px;padding:13px 14px;margin-bottom:7px;cursor:pointer;}
+.vrow-logo{width:34px;height:34px;border-radius:9px;background:var(--blk-e);border:0.5px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:700;color:var(--wm);}
+.vrow-plate{font-size:12px;font-weight:600;color:var(--w);letter-spacing:0.06em;}
+.vrow-model{font-size:10px;color:var(--wm);margin-top:2px;}
+.vrow-tags{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap;}
+.vrow-dur{font-size:11px;font-weight:500;color:var(--wm);margin-left:auto;text-align:right;flex-shrink:0;padding-left:8px;}
+.vrow-dur span{display:block;font-size:9px;color:rgba(255,255,255,0.25);margin-top:3px;}
+.vrow-host{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.vrow-hav{width:18px;height:18px;border-radius:50%;background:var(--blk-e);border:0.5px solid var(--or-b);display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:var(--wm);flex-shrink:0;}
+.vrow-hname{font-size:9px;color:var(--wm);}
+.notif-tabs{display:flex;gap:6px;margin:12px 0;width:100%;}
+.ntab{flex:1;min-width:0;height:30px;border-radius:100px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;cursor:pointer;border:none;font-family:var(--font);padding:0 4px;white-space:nowrap;overflow:hidden;transition:all 0.2s;}
+.ntab-on{background:var(--or);color:var(--w);}
+.ntab-off{background:var(--blk-c);color:var(--wm);border:0.5px solid var(--wdd);}
+.notif-card{background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:14px;padding:12px;margin-bottom:7px;position:relative;overflow:hidden;}
+.notif-card.urgent{border-color:rgba(255,107,43,0.38);}
+.notif-card.urgent::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,107,43,0.5),transparent);}
+.nc-top{display:flex;align-items:center;gap:9px;margin-bottom:7px;}
+.nc-ico{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.nc-ico svg{width:12px;height:12px;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.nc-name{font-size:11px;font-weight:600;color:var(--w);}
+.nc-plate{font-size:8.5px;color:var(--wm);margin-top:1px;}
+.nc-time{font-size:8.5px;color:var(--wm);margin-left:auto;flex-shrink:0;text-align:right;}
+.nc-prep-line{font-size:10px;color:var(--or);margin-bottom:7px;font-weight:500;}
+.nc-meta{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;}
+.nc-host-row{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.04);border-radius:8px;padding:7px 9px;margin-bottom:7px;}
+.nc-hav{width:22px;height:22px;border-radius:50%;background:var(--blk-e);border:0.5px solid var(--or-b);display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;color:var(--wm);flex-shrink:0;}
+.nc-hname{font-size:10px;font-weight:500;color:var(--w);flex:1;}
+.nc-hrating{font-size:8.5px;color:var(--or);}
+.nc-hchange{font-size:7.5px;color:var(--or);cursor:pointer;background:none;border:none;font-family:var(--font);padding:0;}
+.nc-actions{display:flex;gap:5px;}
+.nc-act-btn{flex:1;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:6.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap;cursor:pointer;border:none;font-family:var(--font);transition:all 0.15s;padding:0 6px;}
+.nc-act-btn:active{transform:scale(0.97);}
+.ncb-accept{background:var(--or);color:var(--w);}
+.ncb-assign{background:var(--blk-e);color:var(--w);border:0.5px solid rgba(255,255,255,0.1);}
+.ncb-decline{background:var(--blk-e);color:var(--wm);border:0.5px solid var(--wdd);}
+.nc-done{text-align:center;padding:12px;font-size:11px;color:var(--green);font-weight:500;}
+.staff-hero{background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:18px;padding:18px;margin-top:18px;}
+.sh-top{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.sh-av{width:52px;height:52px;border-radius:50%;background:var(--blk-e);border:1.5px solid var(--or-b);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--wm);flex-shrink:0;}
+.sh-name{font-size:17px;font-weight:400;color:var(--w);}
+.sh-role{font-size:10px;color:var(--wm);margin-top:3px;}
+.sh-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:0.5px solid var(--wdd);padding-top:14px;}
+.sh-stat{text-align:center;}
+.sh-stat+.sh-stat{border-left:0.5px solid var(--wdd);}
+.sh-stat-val{font-size:20px;font-weight:400;color:var(--w);}
+.sh-stat-val.or{color:var(--or);}
+.sh-stat-lbl{font-size:8px;color:var(--wm);letter-spacing:0.1em;text-transform:uppercase;margin-top:3px;}
+.staff-card{display:flex;align-items:center;gap:12px;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:14px;padding:13px 14px;margin-bottom:7px;cursor:pointer;}
+.sc-av{width:38px;height:38px;border-radius:50%;background:var(--blk-e);border:0.5px solid var(--wdd);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--wm);flex-shrink:0;}
+.sc-name{font-size:12px;font-weight:500;color:var(--w);}
+.sc-detail{font-size:9px;color:var(--wm);margin-top:2px;}
+.sc-rating{font-size:11px;color:var(--or);margin-left:auto;text-align:right;}
+.sc-sessions{font-size:9px;color:var(--wm);margin-top:2px;text-align:right;}
+.review-row{display:flex;gap:10px;background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:13px;padding:12px 14px;margin-bottom:7px;}
+.rr-av{width:28px;height:28px;border-radius:50%;background:var(--blk-e);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:var(--wm);flex-shrink:0;margin-top:2px;}
+.rr-name{font-size:11px;font-weight:500;color:var(--w);}
+.rr-stars{font-size:10px;color:var(--or);margin-top:2px;}
+.rr-text{font-size:10px;color:var(--wm);margin-top:4px;line-height:1.5;}
+.rr-time{font-size:9px;color:rgba(255,255,255,0.25);margin-top:5px;}
+.drill-sheet-c{display:flex;flex-direction:column;max-height:78%;}
+.drill-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.drill-title{font-size:11px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--w);}
+.drill-count{font-size:10px;color:var(--wm);margin-top:3px;}
+.drill-close{background:none;border:none;cursor:pointer;color:var(--wm);font-size:18px;font-family:var(--font);line-height:1;padding:0 4px;}
+.dvrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--wdd);}
+.dvrow:last-child{border-bottom:none;}
+.dvrow-logo{width:34px;height:34px;border-radius:9px;background:var(--blk-e);border:0.5px solid rgba(255,255,255,0.07);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:9px;font-weight:700;color:var(--wm);}
+.dvrow-plate{font-size:12px;font-weight:600;color:var(--w);letter-spacing:0.06em;}
+.dvrow-model{font-size:10px;color:var(--wm);margin-top:2px;}
+.dvrow-dur{font-size:11px;font-weight:500;color:var(--wm);margin-left:auto;text-align:right;flex-shrink:0;}
+.dvrow-dur span{display:block;font-size:9px;color:rgba(255,255,255,0.28);margin-top:2px;}
+.dsrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:0.5px solid var(--wdd);}
+.dsrow:last-child{border-bottom:none;}
+.ds-av{width:36px;height:36px;border-radius:50%;background:var(--blk-e);border:0.5px solid var(--wdd);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--wm);flex-shrink:0;}
+.ds-name{font-size:12px;font-weight:500;color:var(--w);}
+.ds-detail{font-size:10px;color:var(--wm);margin-top:2px;}
+.ds-rating{font-size:11px;color:var(--or);margin-left:auto;flex-shrink:0;text-align:right;}
+.ds-sessions{font-size:9px;color:var(--wm);margin-top:2px;}
+.ci-input{width:100%;height:52px;background:var(--blk-c);border:1px solid var(--or-b);border-radius:14px;color:var(--w);font-family:var(--font);font-size:18px;font-weight:600;letter-spacing:0.18em;text-align:center;padding:0 16px;outline:none;text-transform:uppercase;margin-bottom:12px;}
+.ci-input::placeholder{color:var(--wm);font-size:13px;font-weight:400;letter-spacing:0.1em;}
+.ci-result{background:var(--blk-c);border:0.5px solid var(--or-b);border-radius:14px;padding:15px;margin-top:12px;display:none;}
+.ci-result.show{display:block;}
+.ci-car-name{font-size:15px;font-weight:500;color:var(--w);}
+.ci-owner{font-size:10px;color:var(--wm);margin-top:3px;}
+.ci-tags{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;}
+.assign-staff-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--wdd);cursor:pointer;transition:background 0.15s;border-radius:4px;}
+.assign-staff-row:last-child{border-bottom:none;}
+.as-av{width:34px;height:34px;border-radius:50%;background:var(--blk-e);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--wm);border:0.5px solid var(--wdd);flex-shrink:0;}
+.as-name{font-size:12px;font-weight:500;color:var(--w);}
+.as-detail{font-size:9px;color:var(--wm);margin-top:2px;}
+.as-free{font-size:8px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--green);}
+.as-busy{font-size:8px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--wm);}
+.role-switch{position:absolute;top:14px;right:60px;z-index:160;background:rgba(255,107,43,0.12);border:0.5px solid var(--or-b);border-radius:100px;padding:4px 10px;font-size:8px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--or);cursor:pointer;font-family:var(--font);}
+</style>
+</head>
+<body>
+<div id="mount">
+<div class="shell" id="shell">
+<div class="splash" id="spl"><div class="splash-logo">VALLEY</div><div class="splash-tag">Vehicle Hospitality.</div></div>
+<div class="layer act" id="L-entry">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg><svg viewBox="0 0 16 16"><rect x="1" y="4" width="11" height="8" rx="1.5"/><path d="M12 7.5h2a.5.5 0 010 1h-2"/></svg></div></div>
+<div class="entry">
+<div class="entry-logo">VALLEY</div><div class="entry-tag">Vehicle Hospitality.</div>
+<div class="entry-q">How will you be joining us?</div>
+<div class="path-card" onclick="startReg('guest')"><div class="path-icon"><svg viewBox="0 0 24 24"><path d="M5 17h14M6 17l-1.5-5.5a2 2 0 012-2.5h11a2 2 0 012 2.5L20 17"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg></div><div class="path-title">I'm a Guest</div><div class="path-sub">Park, charge, and depart effortlessly at the venues you visit.</div><span class="path-arr">&rsaquo;</span></div>
+<div class="path-card" onclick="startReg('op')"><div class="path-icon"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg></div><div class="path-title">I Operate a Venue</div><div class="path-sub">Manage vehicle hospitality for your restaurant, hotel, or club.</div><span class="path-arr">&rsaquo;</span></div>
+</div></div>
+<div class="layer" id="L-guestreg">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div class="reg"><div class="reg-top"><button class="reg-back" onclick="regBack()">&lsaquo;</button><div class="reg-progress"><div class="reg-dot on" id="gd1"></div><div class="reg-dot" id="gd2"></div><div class="reg-dot" id="gd3"></div></div></div>
+<div id="greg-1"><div class="reg-title">Welcome to VALLEY</div><div class="reg-sub">Let's start with your name. This is how your hosts will greet you.</div><div class="reg-field"><label class="reg-label">Your Name</label><input class="reg-input" id="g-name" placeholder="Alexander" value="Alexander"/></div><div class="reg-field"><label class="reg-label">Mobile</label><input class="reg-input" placeholder="+971 50 000 0000" inputmode="tel"/></div><div class="reg-spacer"></div><button class="reg-btn" onclick="gregShow(2)">Continue</button></div>
+<div id="greg-2" style="display:none;"><div class="reg-title">Your first vehicle</div><div class="reg-sub">VALLEY remembers your vehicles so you never have to select them again.</div><div class="reg-field"><label class="reg-label">Make &amp; Model</label><input class="reg-input" placeholder="Porsche 911 Turbo S" value="Porsche 911 Turbo S"/></div><div class="reg-field"><label class="reg-label">License Plate</label><input class="reg-input" placeholder="DXB 45821" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" value="DXB 45821"/></div><div class="reg-spacer"></div><button class="reg-btn" onclick="gregShow(3)">Continue</button><button class="reg-skip" onclick="gregShow(3)">I'll add this later</button></div>
+<div id="greg-3" style="display:none;"><div class="reg-title">One last thing</div><div class="reg-sub">Add a payment method so your departures are always settled automatically.</div><div class="reg-toggle-row"><div class="reg-toggle-lhs"><div class="reg-toggle-ic"><svg viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" rx="2"/><path d="M1 6h14"/></svg></div><div><div class="reg-toggle-label">Add a Card</div><div class="reg-toggle-sub">Settled automatically on departure</div></div></div><span style="color:var(--or);font-size:18px;">+</span></div><div class="reg-toggle-row"><div class="reg-toggle-lhs"><div class="reg-toggle-ic"><svg viewBox="0 0 16 16"><path d="M11 1c-1 2-3 2-3 4 0 1 1 2 2 2M5 7c-2 1-3 3-2 5 1 1 3 1 4 0"/></svg></div><div><div class="reg-toggle-label">Apple Pay</div><div class="reg-toggle-sub">Fastest setup</div></div></div><span style="color:var(--or);font-size:18px;">+</span></div><div class="reg-spacer"></div><button class="reg-btn" onclick="finishGuest()">Enter VALLEY</button><button class="reg-skip" onclick="finishGuest()">Skip for now</button></div>
+</div></div>
+<div class="layer" id="L-opreg">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div class="reg"><div class="reg-top"><button class="reg-back" onclick="regBack()">&lsaquo;</button><div class="reg-progress"><div class="reg-dot on" id="od1"></div><div class="reg-dot" id="od2"></div><div class="reg-dot" id="od3"></div></div></div>
+<div id="oreg-1"><div class="reg-title">Set up your venue</div><div class="reg-sub">Tell us about the property where VALLEY will operate.</div><div class="reg-field"><label class="reg-label">Venue Name</label><input class="reg-input" id="o-venue" placeholder="Four Seasons Dubai" value="Four Seasons Dubai"/></div><div class="reg-field"><label class="reg-label">Address</label><input class="reg-input" placeholder="DIFC, Dubai" value="DIFC, Dubai"/></div><div class="reg-field"><label class="reg-label">Venue Type</label><input class="reg-input" placeholder="Hotel / Restaurant / Club" value="Hotel"/></div><div class="reg-spacer"></div><button class="reg-btn" onclick="oregShow(2)">Continue</button></div>
+<div id="oreg-2" style="display:none;"><div class="reg-title">Services offered</div><div class="reg-sub">Configure what your venue provides. You can change these any time.</div><div class="reg-toggle-row"><div class="reg-toggle-lhs"><div class="reg-toggle-ic"><svg viewBox="0 0 16 16"><path d="M10 2L6 9h4l-4 5"/></svg></div><div><div class="reg-toggle-label">EV Charging</div><div class="reg-toggle-sub">Charging bays available</div></div></div><button class="tg" onclick="this.classList.toggle('off')"></button></div><div class="reg-toggle-row"><div class="reg-toggle-lhs"><div class="reg-toggle-ic"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M6 3V1M10 3V1"/></svg></div><div><div class="reg-toggle-label">Reservations</div><div class="reg-toggle-sub">Max 15 min window</div></div></div><button class="tg" onclick="this.classList.toggle('off')"></button></div><div class="reg-toggle-row"><div class="reg-toggle-lhs"><div class="reg-toggle-ic"><svg viewBox="0 0 16 16"><path d="M2 12l3-3 2 2 4-5 3 3"/><rect x="1" y="2" width="14" height="12" rx="2"/></svg></div><div><div class="reg-toggle-label">Damage Photos</div><div class="reg-toggle-sub">Before &amp; after capture</div></div></div><button class="tg" onclick="this.classList.toggle('off')"></button></div><div class="reg-spacer"></div><button class="reg-btn" onclick="oregShow(3)">Continue</button></div>
+<div id="oreg-3" style="display:none;"><div class="reg-title">Add your hosts</div><div class="reg-sub">Your vehicle hosts will be assigned to guest departures. Add your first now.</div><div class="reg-field"><label class="reg-label">Host Name</label><input class="reg-input" placeholder="Ahmed" value="Ahmed"/></div><div class="reg-field"><label class="reg-label">Role</label><input class="reg-input" placeholder="Shift Lead" value="Shift Lead"/></div><div class="reg-spacer"></div><button class="reg-btn" onclick="finishOp()">Open Dashboard</button><button class="reg-skip" onclick="finishOp()">I'll add hosts later</button></div>
+</div></div>
+<div class="layer" id="L-customer">
+<div class="role-switch" onclick="resetToEntry()">Switch</div>
+<div class="screen act" id="c-home">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div class="body-pad" style="flex:1;overflow-y:auto;scrollbar-width:none;">
+<div class="welcome-block"><div class="welcome-line">Welcome back,</div><div class="welcome-name" id="c-welcome-name">Alexander</div><div class="venue-recognition"><span class="vdot"></span>Welcome back to Four Seasons Dubai</div></div>
+<div class="care-card"><div class="care-state"><div class="care-dot"></div><span class="care-state-txt" id="care-state-txt">Currently in Care</span></div><div class="care-venue">Four Seasons Dubai</div><div class="care-loc">DIFC, Dubai &middot; Vehicle Preparation Prioritized</div><div class="care-vehicle-line">Porsche 911 Turbo S</div><div class="care-vehicle-sub" id="care-vehicle-sub">Ready when you are</div><div class="host-strip"><div class="host-av">A</div><div style="flex:1;"><div class="host-label">Vehicle Host</div><div class="host-name">Ahmed</div><div class="host-cred">Experienced Host &middot; 1,432 vehicles assisted</div></div></div></div>
+<button class="depart-btn" onclick="openDeparture()"><span class="depart-main">Leaving in 5 Minutes</span><span class="depart-sub">We'll have everything ready</span></button>
+<div class="secondary-actions"><button class="sec-btn" onclick="toast('Reservation started','Choose a venue and time')"><span class="sec-main">Book</span><span class="sec-sub">Reserve ahead</span></button><button class="sec-btn" onclick="toast('Ready to park','Pull up and a host will meet you')"><span class="sec-main">Park</span><span class="sec-sub">Begin a stay</span></button></div>
+<div class="slbl">Your Venues</div>
+<div class="venues-scroll"><div class="venue-chip" onclick="openQuickPrep('Four Seasons Dubai')"><div class="venue-chip-name">Four Seasons Dubai</div><div class="venue-chip-sub">DIFC, Dubai</div><div class="venue-chip-tag">In Care Now</div></div><div class="venue-chip" onclick="openQuickPrep('Nobu Malibu')"><div class="venue-chip-name">Nobu Malibu</div><div class="venue-chip-sub">Malibu, California</div><div class="venue-chip-tag">12 visits</div></div><div class="venue-chip" onclick="openQuickPrep('Cipriani')"><div class="venue-chip-name">Cipriani</div><div class="venue-chip-sub">New York, NY</div><div class="venue-chip-tag">7 visits</div></div></div>
+<div style="height:20px"></div></div>
+<div class="nav-wrap" id="cnw-home"></div></div>
+<div class="screen" id="c-garage">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div style="padding:0 20px;flex-shrink:0;"><div class="gar-hdr"><span class="gar-title">Garage</span><button class="gar-add" onclick="toast('Add a vehicle','Plate, make, and a cover style')">+</button></div></div>
+<div class="body-pad" style="flex:1;overflow-y:auto;scrollbar-width:none;"><div class="vgrid">
+<div class="vcard" onclick="toast('Porsche 911 Turbo S','Currently in care at Four Seasons')"><div class="vlogo-ring"><svg viewBox="0 0 26 26" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" stroke-linecap="round"><circle cx="13" cy="13" r="10"/><text x="13" y="17" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="9" font-weight="700" font-family="Inter" stroke="none">P</text></svg></div><div class="vbrand">Porsche</div><div class="vname">911 Turbo S</div><div class="vplate">DXB &middot; 45821</div><div class="vstatus">Currently in Care</div></div>
+<div class="vcard" onclick="toast('McLaren 720S Spider','At home')"><div class="vlogo-ring"><svg viewBox="0 0 26 26" fill="none"><text x="13" y="18" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="12" font-weight="700" font-family="Inter">M</text></svg></div><div class="vbrand">McLaren</div><div class="vname">720S Spider</div><div class="vplate">DXB &middot; 11204</div></div>
+<div class="vcard" onclick="toast('Mercedes G63 AMG','At home')"><div class="vlogo-ring"><svg viewBox="0 0 26 26" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h18v10H4z"/><path d="M8 10V7a5 5 0 0110 0v3"/></svg></div><div class="vbrand">Mercedes</div><div class="vname">G63 AMG</div><div class="vplate">AUH &middot; 78302</div></div>
+<div class="vcard vcard-add" onclick="toast('Add a vehicle','Plate, make, and a cover style')"><div style="font-size:28px;color:rgba(255,107,43,0.4);font-weight:300;margin-bottom:7px;">+</div><div style="font-size:8px;letter-spacing:0.16em;color:rgba(255,255,255,0.2);text-transform:uppercase;">Add Vehicle</div></div>
+</div></div><div class="nav-wrap" id="cnw-garage"></div></div>
+<div class="screen" id="c-payments">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div class="body-pad" style="flex:1;overflow-y:auto;scrollbar-width:none;">
+<div class="slbl" style="margin-top:18px;">Payments</div>
+<div class="bal-card"><div class="bal-lbl">Valley Credits</div><div class="bal-amt">$240.00</div><div class="bal-pts">Departure always settled automatically</div></div>
+<div class="dr-checklist"><div class="dr-title">Departure Ready</div><div class="dr-item"><div class="dr-check"><svg viewBox="0 0 11 11"><path d="M1 5.5l3 3 6-7"/></svg></div><span class="dr-label">Vehicle Prepared</span></div><div class="dr-item"><div class="dr-check"><svg viewBox="0 0 11 11"><path d="M1 5.5l3 3 6-7"/></svg></div><span class="dr-label">Payment Settled</span></div></div>
+<div style="font-size:11px;color:var(--wm);text-align:center;margin-top:14px;">Nothing left to think about.</div>
+<div class="slbl">Payment Methods</div>
+<div class="pm" onclick="toast('Mastercard','Default &middot; 4821')"><div class="pm-ic"><svg viewBox="0 0 22 16" fill="none"><rect width="22" height="16" rx="2" fill="#1A1FCF" opacity="0.7"/><circle cx="8" cy="8" r="4.5" fill="#EB001B" opacity="0.85"/><circle cx="14" cy="8" r="4.5" fill="#F79E1B" opacity="0.85"/></svg></div><div style="flex:1;"><div class="pm-n">Mastercard</div><div class="pm-d">&bull;&bull;&bull;&bull; 4821 &middot; Default</div></div><span class="pm-sel">&#9679;</span></div>
+<div class="pm" onclick="toast('Apple Pay','Touch ID enabled')"><div class="pm-ic"><svg viewBox="0 0 22 16" fill="none"><rect width="22" height="16" rx="2" fill="#111" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/><text x="11" y="11" text-anchor="middle" fill="rgba(255,255,255,0.7)" font-size="6" font-weight="600" font-family="Inter">Pay</text></svg></div><div style="flex:1;"><div class="pm-n">Apple Pay</div><div class="pm-d">Touch ID enabled</div></div><span class="pm-sel" style="color:var(--wd)">&#9679;</span></div>
+<div style="height:16px;"></div></div><div class="nav-wrap" id="cnw-payments"></div></div>
+<div class="screen" id="c-profile">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div class="body-pad" style="flex:1;overflow-y:auto;scrollbar-width:none;">
+<div class="prof-hero"><div class="avatar" id="c-prof-av">A</div><div class="prof-name" id="c-prof-name">Alexander</div><div class="mbadge"><span class="mbadge-t">Preparation Prioritized</span></div></div>
+<div class="slbl">Security</div>
+<div class="prow" onclick="toast('Face ID','Enabled for departures')"><div class="prow-ic"><svg viewBox="0 0 17 17"><rect x="3" y="8" width="11" height="8" rx="2"/><path d="M5.5 8V5.5a3 3 0 016 0V8"/></svg></div><span class="prow-lbl">Face ID</span><span class="prow-arr">&rsaquo;</span></div>
+<div class="prow" onclick="toast('PIN Code','Tap to update')"><div class="prow-ic"><svg viewBox="0 0 17 17"><circle cx="8.5" cy="8.5" r="3"/><circle cx="8.5" cy="8.5" r="6.5"/></svg></div><span class="prow-lbl">PIN Code</span><span class="prow-arr">&rsaquo;</span></div>
+<div class="slbl">Documents</div>
+<div class="prow" onclick="toast('Documents','Insurance and registration on file')"><div class="prow-ic"><svg viewBox="0 0 17 17"><path d="M4 2h6l4 4v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h4"/></svg></div><span class="prow-lbl">Insurance &amp; Registration</span><span class="prow-arr">&rsaquo;</span></div>
+<div class="slbl">Experience</div>
+<div class="prow" onclick="toast('Visit History','Your past departures')"><div class="prow-ic"><svg viewBox="0 0 17 17"><circle cx="8.5" cy="8.5" r="6.5"/><path d="M8.5 5v3.5l2.5 1.5"/></svg></div><span class="prow-lbl">Visit History</span><span class="prow-arr">&rsaquo;</span></div>
+<div class="prow" onclick="resetToEntry()"><div class="prow-ic"><svg viewBox="0 0 17 17"><path d="M11 2H4a1 1 0 00-1 1v11a1 1 0 001 1h7M8 8h7M12 5l3 3-3 3"/></svg></div><span class="prow-lbl">Sign Out</span><span class="prow-arr">&rsaquo;</span></div>
+<div style="height:16px;"></div></div><div class="nav-wrap" id="cnw-profile"></div></div>
+<div class="depart-modal" id="depart-modal"><div class="dm-title">Preparing your departure</div><div class="dm-sub">Confirm and we'll begin right away</div><div class="countdown-ring"><svg viewBox="0 0 160 160"><circle class="cr-track" cx="80" cy="80" r="75"/><circle class="cr-progress" id="cr-progress" cx="80" cy="80" r="75"/></svg><div class="cr-num"><div class="cr-count" id="cr-count">30</div><div class="cr-label">Seconds</div></div></div><div class="dm-actions"><button class="dm-btn dm-cancel" onclick="cancelDeparture()">Cancel</button><button class="dm-btn dm-confirm" onclick="confirmDeparture()">Confirm</button></div></div>
+<div class="signature" id="signature"><div class="sig-text">No waiting required.</div><div class="sig-sub" id="sig-sub">We've started preparing your vehicle.</div></div>
+<div class="ready-overlay" id="ready-overlay"><div class="ready-glow"><svg viewBox="0 0 42 42"><path d="M6 26l4-11a3 3 0 013-2h16a3 3 0 013 2l4 11"/><path d="M3 26h36v6a2 2 0 01-2 2h-3a2 2 0 01-2-2v-2H10v2a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div><div class="ready-text">Your vehicle is ready for you.</div><div class="ready-vehicle">Porsche 911 Turbo S &middot; At the entrance</div><div class="ready-host">Brought to you by Vehicle Host Ahmed</div><button class="ready-dismiss" onclick="dismissReady()">Thank You</button></div>
+<div class="modal" id="quickprep-modal"><div class="sheet"><div class="handle"></div><div class="m-lbl">Prepare for Arrival</div><div class="m-title" id="qp-venue">Four Seasons Dubai</div><div class="m-lbl">Which vehicle?</div><div class="qr-veh-pick"><div class="qr-veh sel" onclick="pickVeh(this)"><div class="qr-veh-name">911 Turbo S</div><div class="qr-veh-plate">DXB 45821</div></div><div class="qr-veh" onclick="pickVeh(this)"><div class="qr-veh-name">720S</div><div class="qr-veh-plate">DXB 11204</div></div><div class="qr-veh" onclick="pickVeh(this)"><div class="qr-veh-name">G63</div><div class="qr-veh-plate">AUH 78302</div></div></div><div style="font-size:11px;color:var(--wm);text-align:center;margin-bottom:14px;">Your host will be ready when you arrive.</div><button class="m-btn" onclick="confirmQuickPrep()">Let Them Know I'm Coming</button><button class="m-cancel" onclick="closeModal('quickprep-modal')">Cancel</button></div></div>
+</div>
+<div class="layer" id="L-operator">
+<div class="role-switch" onclick="resetToEntry()">Switch</div>
+<div class="screen act" id="o-dash">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div class="body" style="flex:1;overflow-y:auto;scrollbar-width:none;">
+<div class="dash-header"><div class="dash-venue" id="o-dash-venue">Four Seasons Dubai</div><div class="dash-sub">Friday, May 29</div><div class="anticipate-line"><span>Two guests</span> are preparing to leave within the next few minutes.</div></div>
+<div class="stat-grid"><div class="stat stat-or" onclick="openDrill('care')"><div class="stat-glow"></div><div class="stat-val">12</div><div class="stat-lbl">In Care</div><span class="stat-arr">&rsaquo;</span></div><div class="stat" onclick="openDrill('preparing')"><div class="stat-val">3</div><div class="stat-lbl">Preparing</div><span class="stat-arr">&rsaquo;</span></div><div class="stat" onclick="openDrill('hosts')"><div class="stat-val">5</div><div class="stat-lbl">Hosts on Duty</div><span class="stat-arr">&rsaquo;</span></div><div class="stat" onclick="openDrill('charging')"><div class="stat-val">4</div><div class="stat-lbl">Charging</div><span class="stat-arr">&rsaquo;</span></div></div>
+<div class="section-hdr"><span class="slbl">Departures Incoming</span><button class="see-all" onclick="ogo('notifs')">See all</button></div>
+<div style="background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:16px;padding:2px 14px;"><div class="act-row"><div class="act-ico" style="background:var(--or-s);"><svg style="stroke:var(--or);" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div><div><div class="act-name">Alexander</div><div class="act-detail">Porsche 911 &middot; Leaving in 5 min &middot; Host Ahmed</div></div><div class="act-time">Preparing</div></div><div class="act-row"><div class="act-ico" style="background:var(--amber-s);"><svg style="stroke:var(--amber);" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div><div><div class="act-name">Sophia</div><div class="act-detail">Range Rover &middot; Leaving in 5 min &middot; Assign host</div></div><div class="act-time">2m</div></div></div>
+<div class="section-hdr"><span class="slbl">Host Performance</span><button class="see-all" onclick="ogo('staff')">See all</button></div>
+<div style="background:var(--blk-c);border:0.5px solid var(--wdd);border-radius:16px;padding:2px 14px;margin-bottom:20px;"><div class="act-row"><div class="act-ico" style="background:rgba(255,255,255,0.05);font-size:9px;font-weight:700;color:var(--wm);">A</div><div><div class="act-name">Ahmed</div><div class="act-detail">8 vehicles today &middot; &#9733; 4.9</div></div><span class="chip chip-green">Top</span></div><div class="act-row"><div class="act-ico" style="background:rgba(255,255,255,0.05);font-size:9px;font-weight:700;color:var(--wm);">MR</div><div><div class="act-name">Mohammed R.</div><div class="act-detail">5 vehicles today &middot; &#9733; 4.7</div></div><span class="chip chip-green">On Duty</span></div></div>
+</div><div class="nav-wrap" id="onw-dash"></div></div>
+<div class="screen" id="o-garage">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div style="padding:0 18px;flex-shrink:0;"><div class="gar-hdr" style="padding-top:20px;"><span class="gar-title">In Care</span><span style="font-size:10px;color:var(--wm);">12 vehicles</span></div><div class="checkin-bar"><button class="ci-btn ci-plate" onclick="openCheckin('plate')"><svg viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="8" rx="2"/><path d="M4 8h8"/></svg>Plate Search</button><button class="ci-btn ci-qr" onclick="openCheckin('qr')"><svg viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="2" height="2"/><rect x="13" y="9" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="9" y="13" width="2" height="2"/><rect x="13" y="13" width="2" height="2"/></svg>QR Scan</button></div></div>
+<div class="body" style="flex:1;overflow-y:auto;scrollbar-width:none;"><div class="slbl" style="margin-top:4px;">Currently in Care</div>
+<div class="vrow" style="border-color:rgba(255,107,43,0.35);" onclick="toast('Porsche 911 &middot; Alexander','Preparing - Host Ahmed')"><div class="vrow-logo">P</div><div style="flex:1;min-width:0;"><div class="vrow-plate">DXB &middot; 45821</div><div class="vrow-model">Porsche 911 &middot; Alexander</div><div class="vrow-tags"><span class="chip chip-or"><span class="dot dot-or"></span>Preparing</span><span class="chip chip-green">Prioritized</span></div><div class="vrow-host"><div class="vrow-hav">A</div><div class="vrow-hname">Host Ahmed &middot; &#9733; 4.9</div></div></div><div class="vrow-dur">1h 24m<span>Level 2</span></div></div>
+<div class="vrow" onclick="toast('McLaren 720S &middot; Omar','In care - Host Mohammed')"><div class="vrow-logo">M</div><div style="flex:1;min-width:0;"><div class="vrow-plate">DXB &middot; 11204</div><div class="vrow-model">McLaren 720S &middot; Omar</div><div class="vrow-tags"><span class="chip chip-green"><span class="dot dot-green"></span>In Care</span><span class="chip chip-green">&#9889; 72%</span></div><div class="vrow-host"><div class="vrow-hav">MR</div><div class="vrow-hname">Host Mohammed &middot; &#9733; 4.7</div></div></div><div class="vrow-dur">42m<span>Level 1</span></div></div>
+<div class="vrow"><div class="vrow-logo" style="font-size:8px;">RR</div><div style="flex:1;min-width:0;"><div class="vrow-plate">AUH &middot; 22190</div><div class="vrow-model">Range Rover &middot; Sophia</div><div class="vrow-tags"><span class="chip chip-amber"><span class="dot dot-amber"></span>Leaving Soon</span></div><div class="vrow-host" style="cursor:pointer;" onclick="event.stopPropagation();openAssign()"><div class="vrow-hav" style="border-color:rgba(255,107,43,0.3);color:var(--or);">+</div><div class="vrow-hname" style="color:var(--or);">Assign host &rarr;</div></div></div><div class="vrow-dur">2h 01m<span>Level 2</span></div></div>
+<div class="vrow" onclick="toast('Ferrari 488 &middot; James','Preparing - Host Juan')"><div class="vrow-logo">F</div><div style="flex:1;min-width:0;"><div class="vrow-plate">CA &middot; 7TRK291</div><div class="vrow-model">Ferrari 488 &middot; James</div><div class="vrow-tags"><span class="chip chip-or"><span class="dot dot-or"></span>Preparing</span></div><div class="vrow-host"><div class="vrow-hav">JS</div><div class="vrow-hname">Host Juan &middot; &#9733; 4.5</div></div></div><div class="vrow-dur">55m<span>Level 3</span></div></div>
+<div style="height:16px;"></div></div><div class="nav-wrap" id="onw-garage"></div></div>
+<div class="screen" id="o-notifs">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div style="padding:0 18px;flex-shrink:0;"><div class="gar-hdr" style="padding-top:20px;"><span class="gar-title">Departures</span><span class="chip chip-or" id="notif-badge">3 incoming</span></div><div class="notif-tabs"><button class="ntab ntab-on" id="ntab-departures" onclick="switchNotif('departures')">Departures</button><button class="ntab ntab-off" id="ntab-bookings" onclick="switchNotif('bookings')">Bookings</button><button class="ntab ntab-off" id="ntab-charging" onclick="switchNotif('charging')">Charging</button></div></div>
+<div class="body" style="flex:1;overflow-y:auto;scrollbar-width:none;" id="notif-content"></div><div class="nav-wrap" id="onw-notifs"></div></div>
+<div class="screen" id="o-staff">
+<div class="sb"><span class="sb-t">9:41</span><div class="sb-r"><svg viewBox="0 0 16 16"><path d="M1 5c4-4 10-4 14 0M4 8c2.2-2.2 5.8-2.2 8 0M7 11c.6-.6 1.4-.6 2 0"/><circle cx="8" cy="13.5" r="0.8" fill="white" stroke="none"/></svg></div></div>
+<div class="body" style="flex:1;overflow-y:auto;scrollbar-width:none;"><div style="padding-top:20px;">
+<div class="staff-hero"><div class="sh-top"><div class="sh-av">A</div><div><div class="sh-name">Ahmed</div><div class="sh-role">Experienced Host &middot; Since 2022</div><div style="margin-top:6px;display:flex;gap:5px;"><span class="chip chip-green">On Duty</span><span class="chip chip-or">Top Host</span></div></div></div><div class="sh-stats"><div class="sh-stat"><div class="sh-stat-val or">4.9</div><div class="sh-stat-lbl">Rating</div></div><div class="sh-stat"><div class="sh-stat-val">1,432</div><div class="sh-stat-lbl">Assisted</div></div><div class="sh-stat"><div class="sh-stat-val">147</div><div class="sh-stat-lbl">Reviews</div></div></div></div>
+<div class="slbl">Recent Guest Notes</div>
+<div class="review-row"><div class="rr-av">A</div><div style="flex:1;"><div class="rr-name">Alexander</div><div class="rr-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><div class="rr-text">"Ahmed had the car ready the moment I stepped out. Effortless."</div><div class="rr-time">Today &middot; Four Seasons Dubai</div></div></div>
+<div class="review-row"><div class="rr-av">LM</div><div style="flex:1;"><div class="rr-name">Lena</div><div class="rr-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><div class="rr-text">"Knew exactly how to handle the car. Truly professional."</div><div class="rr-time">Yesterday &middot; Four Seasons</div></div></div>
+<div class="slbl">All Hosts</div>
+<div class="staff-card" onclick="toast('Ahmed','Experienced Host &middot; 4.9')"><div class="sc-av">A</div><div style="flex:1;"><div class="sc-name">Ahmed</div><div class="sc-detail">Experienced Host &middot; 8 today</div></div><div><div class="sc-rating">&#9733; 4.9</div><div class="sc-sessions">1,432 assisted</div></div></div>
+<div class="staff-card" onclick="toast('Mohammed R.','Host &middot; 4.7')"><div class="sc-av">MR</div><div style="flex:1;"><div class="sc-name">Mohammed R.</div><div class="sc-detail">Host &middot; 5 today</div></div><div><div class="sc-rating">&#9733; 4.7</div><div class="sc-sessions">856 assisted</div></div></div>
+<div class="staff-card" onclick="toast('Juan S.','Host &middot; 4.5')"><div class="sc-av">JS</div><div style="flex:1;"><div class="sc-name">Juan S.</div><div class="sc-detail">Host &middot; 3 today</div></div><div><div class="sc-rating">&#9733; 4.5</div><div class="sc-sessions">612 assisted</div></div></div>
+<div class="staff-card" onclick="toast('Tyler P.','Host &middot; On break')"><div class="sc-av">TP</div><div style="flex:1;"><div class="sc-name">Tyler P.</div><div class="sc-detail">Host &middot; On break</div></div><div><div class="sc-rating">&#9733; 4.3</div><div class="sc-sessions">340 assisted</div></div></div>
+<div style="height:16px;"></div></div></div><div class="nav-wrap" id="onw-staff"></div></div>
+<div class="modal" id="drill-modal" onclick="closeOutside(event,'drill-modal')"><div class="sheet drill-sheet-c"><div class="handle"></div><div class="drill-header"><div><div class="drill-title" id="drill-title">In Care</div><div class="drill-count" id="drill-count">12 vehicles</div></div><button class="drill-close" onclick="closeModal('drill-modal')">&#10005;</button></div><div style="flex:1;overflow-y:auto;scrollbar-width:none;" id="drill-body"></div></div></div>
+<div class="modal" id="checkin-modal"><div class="sheet"><div class="handle"></div><div class="m-lbl" id="ci-mode-label">Vehicle Check-In</div><div id="ci-plate-view"><input class="ci-input" id="ci-input" placeholder="Enter license plate" maxlength="12" oninput="this.value=this.value.toUpperCase()"/><button class="m-btn" onclick="searchPlate()">Search Vehicle</button></div><div id="ci-qr-view" style="display:none;"><div style="aspect-ratio:1;background:var(--blk-c);border:1px dashed var(--or-b);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;"><svg width="70" height="70" viewBox="0 0 16 16" fill="none" stroke="var(--or)" stroke-width="0.8"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="2" height="2"/><rect x="13" y="9" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/><rect x="9" y="13" width="2" height="2"/><rect x="13" y="13" width="2" height="2"/></svg><div style="font-size:11px;color:var(--wm);">Point at the guest's VALLEY code</div></div><button class="m-btn" onclick="searchPlate()">Simulate Scan</button></div><div class="ci-result" id="ci-result"><div class="ci-car-name">Porsche 911 Turbo S</div><div class="ci-owner">Alexander &middot; +971 50 123 4567</div><div class="ci-tags"><span class="chip chip-green">Prioritized</span><span class="chip chip-green">&#9889; EV Charging</span><span class="chip chip-or">Level 2 Preferred</span></div><button class="m-btn" style="margin-top:12px;" onclick="startCare()">Welcome to Care</button></div><button class="m-cancel" onclick="closeModal('checkin-modal')">Cancel</button></div></div>
+<div class="modal" id="assign-modal"><div class="sheet"><div class="handle"></div><div class="m-lbl">Assign Vehicle Host</div><div class="m-title" style="font-size:14px;font-weight:400;">Range Rover &middot; AUH 22190 &middot; Sophia</div><div class="assign-staff-row" onclick="selectHost(this)"><div class="as-av">A</div><div style="flex:1;"><div class="as-name">Ahmed</div><div class="as-detail">&#9733; 4.9 &middot; Experienced Host &middot; 4 vehicles</div></div><span class="as-busy">Busy</span></div><div class="assign-staff-row" onclick="selectHost(this)"><div class="as-av">MR</div><div style="flex:1;"><div class="as-name">Mohammed R.</div><div class="as-detail">&#9733; 4.7 &middot; 2 vehicles</div></div><span class="as-free">Free</span></div><div class="assign-staff-row" onclick="selectHost(this)"><div class="as-av">JS</div><div style="flex:1;"><div class="as-name">Juan S.</div><div class="as-detail">&#9733; 4.5 &middot; On break</div></div><span class="as-busy">Break</span></div><div class="assign-staff-row" onclick="selectHost(this)"><div class="as-av">TP</div><div style="flex:1;"><div class="as-name">Tyler P.</div><div class="as-detail">&#9733; 4.3 &middot; 0 vehicles</div></div><span class="as-free">Free</span></div><button class="m-btn" style="margin-top:14px;" onclick="confirmAssign()">Confirm Host</button><button class="m-cancel" onclick="closeModal('assign-modal')">Cancel</button></div></div>
+</div>
+<div class="toast" id="toast"><div class="toast-ic"><svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg></div><div><div class="toast-txt" id="toast-txt">Done</div><div class="toast-sub" id="toast-sub"></div></div></div>
+<script>
+function showLayer(id){document.querySelectorAll('.layer').forEach(l=>l.classList.remove('act'));document.getElementById(id).classList.add('act');}
+function resetToEntry(){gregShow(1);oregShow(1);showLayer('L-entry');}
+function startReg(type){if(type==='guest'){gregShow(1);showLayer('L-guestreg');}else{oregShow(1);showLayer('L-opreg');}}
+function regBack(){showLayer('L-entry');}
+function gregShow(step){[1,2,3].forEach(n=>{document.getElementById('greg-'+n).style.display=(n===step?'block':'none');document.getElementById('gd'+n).classList.toggle('on',n<=step);});}
+function finishGuest(){var name=(document.getElementById('g-name').value||'Alexander').trim();var first=name.split(' ')[0];document.getElementById('c-welcome-name').textContent=first;document.getElementById('c-prof-name').textContent=name;document.getElementById('c-prof-av').textContent=first.charAt(0).toUpperCase();buildCustomerNav('home');cgo('home');showLayer('L-customer');}
+function oregShow(step){[1,2,3].forEach(n=>{document.getElementById('oreg-'+n).style.display=(n===step?'block':'none');document.getElementById('od'+n).classList.toggle('on',n<=step);});}
+function finishOp(){var venue=(document.getElementById('o-venue').value||'Four Seasons Dubai').trim();document.getElementById('o-dash-venue').textContent=venue;buildOperatorNav('dash');ogo('dash');switchNotif('departures');showLayer('L-operator');}
+var C_ICONS={home:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 3l9 9"/><path d="M5 10v11h5v-6h4v6h5V10"/></svg>',garage:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="20" height="11" rx="2"/><path d="M6 10V6a6 6 0 0112 0v4"/><path d="M8 17h8"/></svg>',payments:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="15" rx="2"/><path d="M2 10h20"/><path d="M6 15h3"/></svg>',profile:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.866 3.134-6 7-6s7 2.134 7 6"/></svg>'};
+var C_SCREENS=['home','garage','payments','profile'];var cCur='home';
+function buildCustomerNav(active){C_SCREENS.forEach(function(s){var el=document.getElementById('cnw-'+s);if(!el)return;el.innerHTML='<div class="nav-pill">'+C_SCREENS.map(function(id){return '<button class="ni'+(id===active?' on':'')+'" onclick="cgo(\''+id+'\')" aria-label="'+id+'">'+C_ICONS[id]+'</button>';}).join('')+'</div>';});}
+function cgo(id){document.getElementById('c-'+cCur).classList.remove('act');document.getElementById('c-'+id).classList.add('act');cCur=id;buildCustomerNav(id);}
+var O_ICONS={dash:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',garage:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="10" width="20" height="11" rx="2"/><path d="M6 10V6a6 6 0 0112 0v4"/><path d="M8 17h8"/></svg>',notifs:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>',staff:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><path d="M16 3.13a4 4 0 010 7.75"/><path d="M21 21v-2a4 4 0 00-3-3.87"/></svg>'};
+var O_SCREENS=['dash','garage','notifs','staff'];var oCur='dash';
+function buildOperatorNav(active){O_SCREENS.forEach(function(s){var el=document.getElementById('onw-'+s);if(!el)return;el.innerHTML='<div class="nav-pill">'+O_SCREENS.map(function(id){return '<button class="ni'+(id===active?' on':'')+'" onclick="ogo(\''+id+'\')" aria-label="'+id+'">'+O_ICONS[id]+'</button>';}).join('')+'</div>';});}
+function ogo(id){document.getElementById('o-'+oCur).classList.remove('act');document.getElementById('o-'+id).classList.add('act');oCur=id;buildOperatorNav(id);}
+var toastTimer=null;
+function toast(txt,sub){document.getElementById('toast-txt').innerHTML=txt;document.getElementById('toast-sub').innerHTML=sub||'';var t=document.getElementById('toast');t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);}
+function closeModal(id){document.getElementById(id).classList.remove('show');}
+function closeOutside(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+var cdTimer=null,cdVal=30;var CIRC=471;
+function openDeparture(){cdVal=30;document.getElementById('cr-count').textContent=cdVal;document.getElementById('cr-progress').style.strokeDashoffset=0;document.getElementById('depart-modal').classList.add('show');cdTimer=setInterval(function(){cdVal--;document.getElementById('cr-count').textContent=cdVal;document.getElementById('cr-progress').style.strokeDashoffset=CIRC*(1-cdVal/30);if(cdVal<=0)cancelDeparture();},1000);}
+function cancelDeparture(){clearInterval(cdTimer);document.getElementById('depart-modal').classList.remove('show');}
+function confirmDeparture(){clearInterval(cdTimer);document.getElementById('depart-modal').classList.remove('show');var sig=document.getElementById('signature');sig.classList.add('show');setTimeout(function(){document.getElementById('sig-sub').classList.add('show');},100);setTimeout(function(){sig.classList.remove('show');document.getElementById('sig-sub').classList.remove('show');document.getElementById('care-state-txt').textContent='Preparation Underway';document.getElementById('care-vehicle-sub').textContent="We've started preparing your vehicle";setTimeout(function(){document.getElementById('care-state-txt').textContent='Arriving Shortly';document.getElementById('care-vehicle-sub').textContent='Your vehicle is on its way to you';},2500);setTimeout(function(){document.getElementById('ready-overlay').classList.add('show');},5000);},2600);}
+function dismissReady(){document.getElementById('ready-overlay').classList.remove('show');document.getElementById('care-state-txt').textContent='Currently in Care';document.getElementById('care-vehicle-sub').textContent='Ready when you are';}
+function openQuickPrep(venue){document.getElementById('qp-venue').textContent=venue;document.getElementById('quickprep-modal').classList.add('show');}
+function pickVeh(el){document.querySelectorAll('#quickprep-modal .qr-veh').forEach(function(v){v.classList.remove('sel');});el.classList.add('sel');}
+function confirmQuickPrep(){closeModal('quickprep-modal');toast('Your host knows',"They'll be ready when you arrive");}
+var DRILL={
+care:{title:'Currently in Care',count:'12 vehicles',html:'<div class="dvrow"><div class="dvrow-logo">P</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">DXB &middot; 45821</div><div class="dvrow-model">Porsche 911 &middot; Alexander &middot; Host Ahmed</div><div style="margin-top:4px;display:flex;gap:4px;"><span class="chip chip-or">Preparing</span><span class="chip chip-green">Prioritized</span></div></div><div class="dvrow-dur">1h 24m<span>Level 2</span></div></div><div class="dvrow"><div class="dvrow-logo">M</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">DXB &middot; 11204</div><div class="dvrow-model">McLaren 720S &middot; Omar &middot; Host Mohammed</div><div style="margin-top:4px;"><span class="chip chip-green">&#9889; Charging 72%</span></div></div><div class="dvrow-dur">42m<span>Level 1</span></div></div><div class="dvrow"><div class="dvrow-logo" style="font-size:8px;">RR</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">AUH &middot; 22190</div><div class="dvrow-model">Range Rover &middot; Sophia &middot; No host yet</div><div style="margin-top:4px;"><span class="chip chip-amber">Leaving Soon</span></div></div><div class="dvrow-dur">2h 01m<span>Level 2</span></div></div><div class="dvrow"><div class="dvrow-logo">F</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">CA &middot; 7TRK291</div><div class="dvrow-model">Ferrari 488 &middot; James &middot; Host Juan</div><div style="margin-top:4px;"><span class="chip chip-or">Preparing</span></div></div><div class="dvrow-dur">55m<span>Level 3</span></div></div><div class="dvrow"><div class="dvrow-logo">T</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">AUH &middot; 33102</div><div class="dvrow-model">Tesla Model S &middot; Layla &middot; Host Tyler</div><div style="margin-top:4px;"><span class="chip chip-green">&#9889; Charging 67%</span></div></div><div class="dvrow-dur">1h 10m<span>Bay 2</span></div></div><div class="dvrow"><div class="dvrow-logo" style="font-size:8px;">MB</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">DXB &middot; 78302</div><div class="dvrow-model">Mercedes G63 &middot; Rashed &middot; Host Mohammed</div><div style="margin-top:4px;"><span class="chip chip-green">In Care</span></div></div><div class="dvrow-dur">33m<span>Level 2</span></div></div>'},
+preparing:{title:'Preparing',count:'3 vehicles',html:'<div class="dvrow"><div class="dvrow-logo">P</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">DXB &middot; 45821</div><div class="dvrow-model">Porsche 911 &middot; Alexander</div><div style="font-size:9px;color:var(--wm);margin-top:4px;">Host Ahmed &middot; arriving shortly</div></div><div class="dvrow-dur">Now<span>Leaving in 5</span></div></div><div class="dvrow"><div class="dvrow-logo" style="font-size:8px;">RR</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">AUH &middot; 22190</div><div class="dvrow-model">Range Rover &middot; Sophia</div><div style="font-size:9px;color:var(--or);margin-top:4px;">Host not yet assigned</div></div><div class="dvrow-dur">2m<span>Leaving in 5</span></div></div><div class="dvrow"><div class="dvrow-logo">F</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">CA &middot; 7TRK291</div><div class="dvrow-model">Ferrari 488 &middot; James</div><div style="font-size:9px;color:var(--wm);margin-top:4px;">Host Juan &middot; arriving shortly</div></div><div class="dvrow-dur">5m<span>Preparing</span></div></div>'},
+hosts:{title:'Hosts on Duty',count:'5 active',html:'<div class="dsrow"><div class="ds-av">A</div><div style="flex:1;"><div class="ds-name">Ahmed</div><div class="ds-detail">Experienced Host &middot; 4 vehicles</div></div><div><div class="ds-rating">&#9733; 4.9</div><div class="ds-sessions">8 today</div></div></div><div class="dsrow"><div class="ds-av">MR</div><div style="flex:1;"><div class="ds-name">Mohammed R.</div><div class="ds-detail">Host &middot; 2 vehicles</div></div><div><div class="ds-rating">&#9733; 4.7</div><div class="ds-sessions">5 today</div></div></div><div class="dsrow"><div class="ds-av">JS</div><div style="flex:1;"><div class="ds-name">Juan S.</div><div class="ds-detail">Host &middot; 1 vehicle</div></div><div><div class="ds-rating">&#9733; 4.5</div><div class="ds-sessions">3 today</div></div></div><div class="dsrow"><div class="ds-av">TP</div><div style="flex:1;"><div class="ds-name">Tyler P.</div><div class="ds-detail">Host &middot; On break</div></div><div><div class="ds-rating">&#9733; 4.3</div><div class="ds-sessions">2 today</div></div></div><div class="dsrow"><div class="ds-av">AM</div><div style="flex:1;"><div class="ds-name">Ahmed M.</div><div class="ds-detail">Host &middot; Available</div></div><div><div class="ds-rating">&#9733; 4.6</div><div class="ds-sessions">1 today</div></div></div>'},
+charging:{title:'Charging',count:'4 vehicles',html:'<div class="dvrow"><div class="dvrow-logo">T</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">AUH &middot; 33102</div><div class="dvrow-model">Tesla Model S &middot; Layla</div><div style="margin-top:6px;background:rgba(46,204,113,0.08);border-radius:8px;padding:6px 10px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:9px;color:var(--green);">67%</span><span style="font-size:9px;color:var(--wm);">Bay 2</span></div><div style="height:3px;background:rgba(255,255,255,0.08);border-radius:2px;"><div style="width:67%;height:100%;background:var(--green);border-radius:2px;"></div></div></div></div><div class="dvrow-dur">~18m</div></div><div class="dvrow"><div class="dvrow-logo" style="font-size:8px;">PT</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">DXB &middot; 18820</div><div class="dvrow-model">Porsche Taycan &middot; Faisal</div><div style="margin-top:6px;background:rgba(46,204,113,0.08);border-radius:8px;padding:6px 10px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:9px;color:var(--green);">91%</span><span style="font-size:9px;color:var(--wm);">Bay 4</span></div><div style="height:3px;background:rgba(255,255,255,0.08);border-radius:2px;"><div style="width:91%;height:100%;background:var(--green);border-radius:2px;"></div></div></div></div><div class="dvrow-dur">~4m</div></div><div class="dvrow"><div class="dvrow-logo">M</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">DXB &middot; 11204</div><div class="dvrow-model">McLaren 720S &middot; Omar</div><div style="margin-top:6px;background:rgba(46,204,113,0.08);border-radius:8px;padding:6px 10px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:9px;color:var(--green);">72%</span><span style="font-size:9px;color:var(--wm);">Bay 1</span></div><div style="height:3px;background:rgba(255,255,255,0.08);border-radius:2px;"><div style="width:72%;height:100%;background:var(--green);border-radius:2px;"></div></div></div></div><div class="dvrow-dur">~12m</div></div><div class="dvrow"><div class="dvrow-logo">B</div><div style="flex:1;min-width:0;"><div class="dvrow-plate">DXB &middot; 55001</div><div class="dvrow-model">BMW iX &middot; Khalid</div><div style="margin-top:6px;background:rgba(240,165,0,0.08);border-radius:8px;padding:6px 10px;"><div style="display:flex;justify-content:space-between;margin-bottom:4px;"><span style="font-size:9px;color:var(--amber);">Awaiting host</span><span style="font-size:9px;color:var(--wm);">Bay 3</span></div></div></div><div class="dvrow-dur">&mdash;</div></div>'}
+};
+function openDrill(type){var d=DRILL[type];document.getElementById('drill-title').textContent=d.title;document.getElementById('drill-count').textContent=d.count;document.getElementById('drill-body').innerHTML=d.html;document.getElementById('drill-modal').classList.add('show');}
+var NOTIF={
+departures:'<div class="notif-card urgent"><div class="nc-top"><div class="nc-ico" style="background:var(--or-s);"><svg style="stroke:var(--or);" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div><div><div class="nc-name">Alexander</div><div class="nc-plate">Porsche 911 &middot; DXB 45821</div></div><div class="nc-time">Now</div></div><div class="nc-prep-line">Leaving in 5 minutes &mdash; preparation underway</div><div class="nc-meta"><span class="chip chip-green">Prioritized</span><span class="chip chip-dim">In care 1h 24m</span></div><div class="nc-host-row"><div class="nc-hav">A</div><div style="flex:1;"><div class="nc-hname">Host Ahmed</div><div class="nc-hrating">&#9733; 4.9 &middot; 1,432 assisted</div></div><button class="nc-hchange" onclick="openAssign()">Change</button></div><div class="nc-actions"><button class="nc-act-btn ncb-accept" onclick="markCard(this,\'Marked ready\',\'Alexander notified - vehicle arriving\')">Mark Ready</button><button class="nc-act-btn ncb-decline" onclick="toast(\'Held\',\'Guest notified of brief delay\')">Hold</button></div></div><div class="notif-card urgent"><div class="nc-top"><div class="nc-ico" style="background:var(--amber-s);"><svg style="stroke:var(--amber);" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div><div><div class="nc-name">Sophia</div><div class="nc-plate">Range Rover &middot; AUH 22190</div></div><div class="nc-time">2m ago</div></div><div class="nc-prep-line">Leaving in 5 minutes &mdash; needs a host</div><div class="nc-meta"><span class="chip chip-dim">In care 2h 01m</span></div><div class="nc-host-row" style="cursor:pointer;border:0.5px dashed rgba(255,107,43,0.28);background:transparent;" onclick="openAssign()"><div class="nc-hav" style="border-color:rgba(255,107,43,0.3);color:var(--or);">+</div><div style="font-size:10px;color:var(--or);flex:1;">Assign a vehicle host</div></div><div class="nc-actions"><button class="nc-act-btn ncb-assign" onclick="openAssign()">Assign Host</button><button class="nc-act-btn ncb-decline" onclick="toast(\'Held\',\'Guest notified of brief delay\')">Hold</button></div></div><div class="notif-card urgent"><div class="nc-top"><div class="nc-ico" style="background:rgba(255,255,255,0.04);"><svg style="stroke:var(--wm);" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"/></svg></div><div><div class="nc-name">James</div><div class="nc-plate">Ferrari 488 &middot; CA 7TRK291</div></div><div class="nc-time">5m ago</div></div><div class="nc-prep-line">Preparation underway &mdash; arriving shortly</div><div class="nc-meta"><span class="chip chip-dim">In care 55m</span></div><div class="nc-host-row"><div class="nc-hav">JS</div><div style="flex:1;"><div class="nc-hname">Host Juan</div><div class="nc-hrating">&#9733; 4.5 &middot; 612 assisted</div></div><button class="nc-hchange" onclick="openAssign()">Change</button></div><div class="nc-actions"><button class="nc-act-btn ncb-accept" onclick="markCard(this,\'Marked ready\',\'James notified - vehicle arriving\')">Mark Ready</button><button class="nc-act-btn ncb-decline" onclick="toast(\'Held\',\'Guest notified of brief delay\')">Hold</button></div></div>',
+bookings:'<div class="notif-card"><div class="nc-top"><div class="nc-ico" style="background:var(--blue-s);"><svg style="stroke:var(--blue);" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M6 3V1M10 3V1"/></svg></div><div><div class="nc-name">Omar S.</div><div class="nc-plate">Lamborghini &middot; arriving 10:15 AM</div></div><div class="nc-time">34m</div></div><div class="nc-meta"><span class="chip chip-blue">Reservation</span><span class="chip chip-dim">In 34 min</span></div><div class="nc-actions"><button class="nc-act-btn ncb-accept" onclick="toast(\'Reservation confirmed\',\'Omar notified\')">Confirm</button><button class="nc-act-btn ncb-decline" onclick="toast(\'Declined\',\'Reservation released\')">Decline</button></div></div><div class="notif-card"><div class="nc-top"><div class="nc-ico" style="background:var(--blue-s);"><svg style="stroke:var(--blue);" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 7h12M6 3V1M10 3V1"/></svg></div><div><div class="nc-name">Lena M.</div><div class="nc-plate">Tesla Model S &middot; arriving 10:30 AM</div></div><div class="nc-time">49m</div></div><div class="nc-meta"><span class="chip chip-blue">Reservation</span><span class="chip chip-green">&#9889; Charging requested</span></div><div class="nc-actions"><button class="nc-act-btn ncb-accept" onclick="toast(\'Reservation confirmed\',\'Lena notified\')">Confirm</button><button class="nc-act-btn ncb-decline" onclick="toast(\'Declined\',\'Reservation released\')">Decline</button></div></div>',
+charging:'<div class="notif-card"><div class="nc-top"><div class="nc-ico" style="background:var(--green-s);"><svg style="stroke:var(--green);" viewBox="0 0 16 16"><path d="M10 2L6 9h4l-4 5"/></svg></div><div><div class="nc-name">BMW iX &middot; Khalid</div><div class="nc-plate">Bay 3 &middot; charging requested</div></div><div class="nc-time">Now</div></div><div class="nc-meta"><span class="chip chip-amber">Awaiting host</span><span class="chip chip-dim">Full charge</span></div><div class="nc-actions"><button class="nc-act-btn ncb-accept" onclick="toast(\'Charging started\',\'BMW iX &middot; Bay 3\')">Start Charging</button><button class="nc-act-btn ncb-decline" onclick="toast(\'Declined\',\'Guest notified\')">Decline</button></div></div><div class="notif-card"><div class="nc-top"><div class="nc-ico" style="background:var(--green-s);"><svg style="stroke:var(--green);" viewBox="0 0 16 16"><path d="M10 2L6 9h4l-4 5"/></svg></div><div><div class="nc-name">Porsche Taycan &middot; Faisal</div><div class="nc-plate">Bay 4 &middot; 91% complete</div></div><div class="nc-time">4m left</div></div><div class="nc-meta"><span class="chip chip-green">Nearly done</span></div><div class="nc-actions"><button class="nc-act-btn ncb-accept" onclick="toast(\'Charging completed\',\'Added to guest bill\')">Complete</button></div></div>'
+};
+var NOTIF_BADGE={departures:'3 incoming',bookings:'2 today',charging:'2 active'};
+function switchNotif(tab){['departures','bookings','charging'].forEach(function(t){document.getElementById('ntab-'+t).className='ntab '+(t===tab?'ntab-on':'ntab-off');});document.getElementById('notif-content').innerHTML=NOTIF[tab];document.getElementById('notif-badge').textContent=NOTIF_BADGE[tab];}
+function markCard(btn,txt,sub){var card=btn.closest('.notif-card');card.innerHTML='<div class="nc-done">&#10003; '+txt+'</div>';toast(txt,sub);}
+function openCheckin(mode){document.getElementById('ci-result').classList.remove('show');document.getElementById('ci-input').value='';if(mode==='plate'){document.getElementById('ci-mode-label').textContent='Plate Search';document.getElementById('ci-plate-view').style.display='block';document.getElementById('ci-qr-view').style.display='none';}else{document.getElementById('ci-mode-label').textContent='QR Scan';document.getElementById('ci-plate-view').style.display='none';document.getElementById('ci-qr-view').style.display='block';}document.getElementById('checkin-modal').classList.add('show');}
+function searchPlate(){document.getElementById('ci-result').classList.add('show');}
+function startCare(){closeModal('checkin-modal');toast('Welcome to Care','Porsche 911 &middot; Alexander &middot; checked in');}
+function openAssign(){document.getElementById('assign-modal').classList.add('show');}
+function selectHost(row){document.querySelectorAll('.assign-staff-row').forEach(function(r){r.style.background='';});row.style.background='rgba(255,107,43,0.08)';}
+function confirmAssign(){closeModal('assign-modal');toast('Host assigned','Sophia notified of her host');}
+setTimeout(function(){var s=document.getElementById('spl');s.style.opacity='0';setTimeout(function(){s.style.display='none';},800);},2000);
+</script>
+
+</div>
+</div>
+</body>
+</html>
